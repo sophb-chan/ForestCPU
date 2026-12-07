@@ -1,3 +1,9 @@
+/*---------------------*\
+| ===== ForestCPU ===== |
+|    Version: v1.0.0    |
+|    License: MIT       |
+\*---------------------*/
+
 class ProcessorArchitecture {
 	constructor({
 		registerNames = [],
