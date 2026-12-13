@@ -3,6 +3,7 @@ body {
 	margin: 0;
 	width: 100vw;
 	height: 100vh;
+	overflow: hidden;
 }
 
 /* =============== General styling =============== */
@@ -12,6 +13,7 @@ body {
 	text-shadow: 0px 0px 6px #efea;
 	color: #efe;
 	font-size: 16px;
+	corner-shape: squircle;
 }
 
 small {
@@ -35,12 +37,11 @@ input {
 	background: #232;
 	border: solid 1px #787;
 	border-radius: 8px;
-	corner-shape: squircle;
 	transition: all .5s ease-in;
 }
 
 /* =============== Top bar =============== */
-.top-bar {
+#top-bar {
 	position: fixed;
 	top: 0;
 	left: 0;
@@ -49,7 +50,7 @@ input {
 	flex-direction: row;
 	align-items: center;
 	justify-content: center;
-	gap: 1;
+	gap: 1px;
 
 	width: 100%;
 	height: calc(5% - 6px);
@@ -61,13 +62,13 @@ input {
 	z-index: 1;
 }
 
-.top-bar .title {
+#top-bar .title {
 	position: fixed;
 	left: 16px;
 }
 
-.top-bar button,
-.top-bar select {
+#top-bar button,
+#top-bar select {
 	background: #0000;
 	border: dashed 1px #aba;
 	border-top: none;
@@ -75,8 +76,8 @@ input {
 	border-radius: 0 !important;
 }
 
-.top-bar button:hover,
-.top-bar select:hover {
+#top-bar button:hover,
+#top-bar select:hover {
 	background: #fff1;
 	border: solid 1px #aca;
 	border-top: none;
@@ -86,8 +87,8 @@ input {
 
 /* =============== UI sides =============== */
 
-.left-side,
-.right-side {
+#left-side,
+#right-side {
 	position: fixed;
 	display: flex;
 	flex-direction: column;
@@ -99,27 +100,30 @@ input {
 	overflow-x: hidden;
 }
 
-.left-side {
+#left-side {
 	left: 0;
 }
 
-.right-side {
+#right-side {
 	right: 0;
 }
 
 /* =============== Left UI =============== */
 #language-select {
 	min-height: 24px;
+	border-radius: 8px 8px 0px 0px;
 }
 
 #code-input {
 	height: 100%;
 	font-family: monospace;
 	resize: none;
+	border-radius: 0px;
 }
 
-#compile-btn {
+#exec-btn {
 	min-height: 32px;
+	border-radius: 0px 0px 8px 8px;
 }
 
 /* =============== Right UI =============== */
@@ -136,4 +140,82 @@ input {
 
 #register-view * {
 	font-family: monospace;
+}
+
+/* =============== Overlay menu =============== */
+#overlay-menu {
+	background: #454a;
+	backdrop-filter: blur(4px);
+	border-radius: 32px;
+	overflow: hidden;
+
+	position: relative;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+
+	display: revert;
+	width: 90%;
+	height: 90%;
+
+	z-index: 2;
+	transition: transform 1s ease;
+}
+#overlay-menu.hidden {
+	transform: translate(-50%, -50%) rotateX(90deg) rotateY(90deg);
+	transition: transform .5s ease;
+}
+
+#overlay-menu #tabs {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+
+	display: flex;
+	flex-direction: column;
+	height: calc(100% - 32px);
+	width: 30%;
+	border-right: solid 1px #898;
+}
+
+#overlay-menu #tabs .tab {
+	text-align: right;
+	background: none;
+	border: none;
+	border-radius: 0px;
+	transition: none;
+	border-bottom: dashed 1px #898;
+	height: 32px;
+}
+
+#overlay-menu #tabs .tab:hover {
+	background: #fff1;
+}
+
+#overlay-menu #tabs .tab:active {
+	background: #fff2;
+}
+
+#overlay-menu #content {
+	position: absolute;
+	bottom: 0;
+	right: 0;
+
+	height: calc(100% - 32px);
+	width: 70%;
+	margin: -8px;
+}
+
+#overlay-menu #header {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+
+	font-weight: bold;
+	font-style: italic;
+	text-align: center;
+
+	height: 32px;
+	border-bottom: solid 1px #898;
 }

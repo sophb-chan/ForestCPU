@@ -105,7 +105,7 @@ class Processor {
 				info: v,
 			})),
 			lock: this.#locked,
-		});
+		}).architecture
 	}
 
 	// =============== Registers =============== //
@@ -286,43 +286,40 @@ class Processor {
 		};
 	}
 	#instructionShared = {}
-	runInstruction(opcode, operands) {
+	async runInstruction(opcode, operands, debug) {
 		const instruction = this.instructionSet[opcode];
 		if (instruction == null)
 			throw new ExecutionError(`Invalid instruction opcode ${opcode}`);
 
-		return instruction.fn(this.#getInstructionInput(operands, this.#instructionShared));
+		let waitTime = 1e3 / this.#clockSpeed; // Pre-compute instruction wait time
+		const instructionInput = this.#getInstructionInput(operands, this.#instructionShared); // Pre-compute instruction input
+
+		if (instruction.fn) {
+			// Multiply wait time by ticks ONLY if
+			// the instruction operation is unsplit
+			waitTime *= instruction.ticks ?? 1;
+
+			instruction.fn(instructionInput);
+			if (debug) console.debug('Waiting for', waitTime, 'ms');
+			const endProfiling = waitTime ? this.#profileTime('Unsplit instruction fn exec', waitTime) : () => { };
+			await this.#waitFor(waitTime); // Wait for next clock tick(s)
+			endProfiling();
+		} else if (!instruction.fn && instruction.operations) {
+			let i = 0;
+			for (const operation of instruction.operations) {
+				operation(instructionInput);
+				if (debug) console.debug(`Operation ${i}: Waiting ${waitTime} ms`);
+				const endProfiling = waitTime ? this.#profileTime('Split instruction op exec', waitTime) : () => { };
+				await this.#waitFor(waitTime);
+				endProfiling();
+				i++;
+			}
+		} else {
+			// idk yet
+		}
 	}
 	async runProgram(callbacks = {}, debug) {
 		if (this.#loadedProgram.length === 0) return;
-
-		function createWaitWorker() {
-			const waitWorkerCode = `
-				self.onmessage = function(e) {
-					const delay = e.data;
-					const start = performance.now();
-
-					while (performance.now() - start < delay) {};
-
-					self.postMessage("done");
-				};
-			`,
-				waitWorkerBlob = new Blob([waitWorkerCode], { type: 'application/javascript' }),
-				waitWorkerURL = URL.createObjectURL(waitWorkerBlob),
-				waitWorker = new Worker(waitWorkerURL);
-			return waitWorker;
-		};
-		function waitFor(ms) {
-			if (ms === 0) return new Promise(r => r());
-
-			// Allows for precise sub-millisecond waits
-			const waitWorker = createWaitWorker();
-
-			return new Promise((resolve) => {
-				waitWorker.onmessage = () => resolve();
-				waitWorker.postMessage(ms);
-			});
-		}
 
 		// Fill in missing callbacks
 		const requiredCallbacks = [
@@ -383,15 +380,59 @@ class Processor {
 
 			const instructionObject = this.#getInstructionInput(operands, this.#instructionShared);
 			callbacks.instructionStart(instructionObject);
-			lastInstructionOutput = this.runInstruction(opcode, operands);
+			lastInstructionOutput = await this.runInstruction(opcode, operands);
 			callbacks.instructionExecEnd(instructionObject);
 
-			const waitTime = (1e3 / this.#clockSpeed) * (instruction.ticks ?? 1);
-			if (debug) console.debug('Waiting for', waitTime, 'ms');
-			await waitFor(waitTime); // Wait for next clock tick(s)
 			this.#PC += 1 + instruction.operands * 2;
 			callbacks.instructionClockEnd(instructionObject);
 		}
 		return lastInstructionOutput;
+	}
+
+	// =============== Helpers =============== //
+	#profileTime(operationName, intendedTime) {
+		const start = performance.now();
+		return () => {
+			const end = performance.now(), offset = end - start;
+			if (intendedTime == null) {
+				console.debug(`[Profiler] ${operationName
+					? `Operation "${operationName}"`
+					: 'Unnamed operation'
+					} took ${offset}ms`);
+			} else if (offset !== intendedTime) {
+				console.warn(`[Profiler] ${operationName
+					? `Operation "${operationName}"`
+					: 'Unnamed operation'
+					} took ${offset}ms, meanwhile it was intended to take ${intendedTime}ms. Accuracy error of ${offset - intendedTime}ms.`);
+			}
+		}
+	}
+	#createWaitWorker() {
+		function createWaitWorker() {
+			const waitWorkerCode = `
+				self.onmessage = function(e) {
+					const delay = e.data;
+					const start = performance.now();
+
+					while (performance.now() - start < delay) {};
+
+					self.postMessage("done");
+				};
+			`,
+				waitWorkerBlob = new Blob([waitWorkerCode], { type: 'application/javascript' }),
+				waitWorkerURL = URL.createObjectURL(waitWorkerBlob),
+				waitWorker = new Worker(waitWorkerURL);
+			return waitWorker;
+		};
+	}
+	#waitWorker = this.#createWaitWorker(); // Create the wait worker outside of waitFor for faster execton
+	#waitFor(ms) {
+		if (ms === 0) return new Promise(r => r());
+
+		const waitWorker = this.#waitWorker;
+		return new Promise(r => {
+			waitWorker.onmessage = r;
+			waitWorker.postMessage(ms);
+		});
 	}
 }
