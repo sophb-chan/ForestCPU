@@ -15,3 +15,21 @@ const clockSpeedListener = e => {
 }
 clockSpeedSlider.addEventListener('input', clockSpeedListener);
 clockSpeedInput.addEventListener('input', clockSpeedListener);
+
+function refreshViews() {
+	registerView.innerHTML = '';
+	for (const [registerName, value] of Object.entries(CPU.registers)) {
+		const registerElement = document.createElement('p');
+		registerElement.innerHTML = `<b>${registerName}</b>: ${value}`;
+		registerElement.id = `register-${registerName}-view`;
+		registerView.append(registerElement);
+	}
+}
+function updateViews({
+	PC,
+	registers
+} = {}) {
+	PCview.innerHTML = `<b>PC</b>: ${PC}`;
+	for (const [registerName, value] of Object.entries(registers))
+		document.getElementById(`register-${registerName}-view`).innerHTML = `<b>${registerName}</b>: ${value}`;
+}

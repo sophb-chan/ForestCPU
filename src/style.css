@@ -50,7 +50,7 @@ input {
 	flex-direction: row;
 	align-items: center;
 	justify-content: center;
-	gap: 1;
+	gap: 1px;
 
 	width: 100%;
 	height: calc(5% - 6px);
@@ -111,16 +111,19 @@ input {
 /* =============== Left UI =============== */
 #language-select {
 	min-height: 24px;
+	border-radius: 8px 8px 0px 0px;
 }
 
 #code-input {
 	height: 100%;
 	font-family: monospace;
 	resize: none;
+	border-radius: 0px;
 }
 
-#compile-btn {
+#exec-btn {
 	min-height: 32px;
+	border-radius: 0px 0px 8px 8px;
 }
 
 /* =============== Right UI =============== */
@@ -173,24 +176,24 @@ input {
 	height: calc(100% - 32px);
 	width: 30%;
 	border-right: solid 1px #898;
-	}
+}
 
-		#overlay-menu #tabs .tab {
-		text-align: right;
-		background: none;
-		border: none;
-		border-radius: 0px;
-		transition: none;
-		border-bottom: dashed 1px #898;
-		height: 32px;
-	}
+#overlay-menu #tabs .tab {
+	text-align: right;
+	background: none;
+	border: none;
+	border-radius: 0px;
+	transition: none;
+	border-bottom: dashed 1px #898;
+	height: 32px;
+}
 
-		#overlay-menu #tabs .tab:hover {
-		background: #fff1;
-	}
+#overlay-menu #tabs .tab:hover {
+	background: #fff1;
+}
 
-		#overlay-menu #tabs .tab:active {
-		background: #fff2;
+#overlay-menu #tabs .tab:active {
+	background: #fff2;
 }
 
 #overlay-menu #content {
@@ -201,18 +204,18 @@ input {
 	height: calc(100% - 32px);
 	width: 70%;
 	margin: -8px;
-	}
+}
 
-		#overlay-menu #header {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: center;
+#overlay-menu #header {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
 
-		font-weight: bold;
-		font-style: italic;
-		text-align: center;
+	font-weight: bold;
+	font-style: italic;
+	text-align: center;
 
-		height: 32px;
-		border-bottom: solid 1px #898;
+	height: 32px;
+	border-bottom: solid 1px #898;
 }

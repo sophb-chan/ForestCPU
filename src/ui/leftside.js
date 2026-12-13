@@ -20,27 +20,11 @@ execBtn.addEventListener('mousedown', () => {
 				const compiled = compileFile(codeInput.value, CPU);
 				console.log('Compiled output:', compiled);
 				CPU.loadProgram(...compiled);
+				refreshViews();
 
-				registerView.innerHTML = '';
-				for (const [registerName, value] of Object.entries(CPU.registers)) {
-					const registerElement = document.createElement('p');
-					registerElement.innerHTML = `<b>${registerName}</b>: ${value}`;
-					registerElement.id = `register-${registerName}-view`;
-					registerView.append(registerElement);
-				}
-
-				function updateView({
-					PC,
-					registers,
-				}) {
-					PCview.innerHTML = `<b>PC</b>: ${PC}`;
-					for (const [registerName, value] of Object.entries(registers))
-						document.getElementById(`register-${registerName}-view`).innerHTML =
-							`<b>${registerName}</b>: ${value}`;
-				};
 				CPU.runProgram({
-					instructionClockStart: updateView,
-					instructionClockEnd: updateView,
+					instructionClockStart: updateViews,
+					instructionClockEnd: updateViews,
 				});
 				break;
 

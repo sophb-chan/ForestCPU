@@ -7,6 +7,6 @@ loadDemoBtn.addEventListener('mouseup', () => {
 		return;
 	}
 
-	loadDemo(demo);
+	loadDemo(demo).then(refreshViews);
 	alert(`Loaded demo "${demo}"`);
 });
